@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Threading;
 using Kamitsubakithm.Core.ChuniIO;
 using Kamitsubakithm.Core.Native;
+using WindowsInput;
+using WindowsInput.Native;
 
 const byte THRESHOLD = 16;
 const byte R = 96;
@@ -11,15 +13,15 @@ const byte B = 255;
 
 const int BLOCKS_COUNT = 7;
 int[] BLOCKS_START = new[] { 3, 5, 7, 9, 11, 13, 16 };
-Input.VirtualKeyShort[] BLOCKS_KEY = new[]
+VirtualKeyCode[] BLOCKS_KEY = new[]
 {
-    Input.VirtualKeyShort.OEM_1,
-    Input.VirtualKeyShort.KEY_L,
-    Input.VirtualKeyShort.KEY_K,
-    Input.VirtualKeyShort.KEY_F,
-    Input.VirtualKeyShort.KEY_D,
-    Input.VirtualKeyShort.KEY_S,
-    Input.VirtualKeyShort.KEY_A
+    VirtualKeyCode.OEM_1,
+    VirtualKeyCode.VK_L,
+    VirtualKeyCode.VK_K,
+    VirtualKeyCode.VK_F,
+    VirtualKeyCode.VK_D,
+    VirtualKeyCode.VK_S,
+    VirtualKeyCode.VK_A
 };
 
 var chuniIO = new ChuniIO("brokenithm.dll");
@@ -49,6 +51,8 @@ unsafe
         }
     });
 }
+
+var input = new InputSimulator();
 
 while (true)
 {
@@ -88,8 +92,16 @@ while (true)
     {
         if (input_state[i] != last_input_state[i])
         {
-            Input.SendInput(BLOCKS_KEY[i], input_state[i]);
-            last_input_state[i] = input_state[i];
+            var state = input_state[i];
+            if (state)
+            {
+                input.Keyboard.KeyDown(BLOCKS_KEY[i]);
+            }
+            else
+            {
+                input.Keyboard.KeyUp(BLOCKS_KEY[i]);
+            }
+            last_input_state[i] = state;
         }
     }
 }
